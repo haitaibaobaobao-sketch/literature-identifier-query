@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block page_title %}{{ paper.title }} - 文献标识查询平台{% endblock %}
+
+{% block body %}
+{% set publication_fields = [
+    ('期刊', 'journal'),
+    ('年份', 'year'),
+    ('卷号', 'volume'),
+    ('期号', 'issue'),
+    ('页码', 'page'),
+    ('出版商', 'publisher')
+] %}
+
+<div class="detail-page">
+    <div class="detail-back">
+        <a href="javascript:history.back()" class="back-link">← 返回搜索结果</a>
+    </div>
+
+    <div class="detail-card">
+        <h1 class="detail-title">{{ paper.title }}</h1>
+
+        {% if paper.authors %}
+        <div class="detail-section">
+            <h3 class="section-label">作者</h3>
+            <p class="detail-authors">{{ paper.authors }}</p>
+        </div>
+        {% endif %}
+
+        <div class="detail-section detail-pub-info">
+            {% for label, key in publication_fields %}
+                {% if paper[key] %}
+                <div class="pub-item">
+                    <span class="pub-label">{{ label }}</span>
+                    <span class="pub-value">{{ paper[key] }}</span>
+                </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        <div class="detail-section">
+            <h3 class="section-label">DOI</h3>
+            <div class="detail-doi">
+                <a href="https://doi.org/{{ paper.doi }}" target="_blank" rel="noopener" class="doi-link">{{ paper.doi }}</a>
+                <button class="copy-doi-btn" data-doi="{{ paper.doi }}" title="复制DOI">复制DOI</button>
+            </div>
+        </div>
+
+        <div class="detail-section detail-stats">
+            {% if paper.cited_count is defined and paper.cited_count is not none %}
+            <div class="stat-item">
+                <span class="stat-value">{{ paper.cited_count }}</span>
+                <span class="stat-label">被引次数</span>
+            </div>
+            {% endif %}
+            {% if paper.open_access is defined %}
+            <div class="stat-item">
+                <span class="stat-badge {% if paper.open_access %}oa-yes{% else %}oa-no{% endif %}">{% if paper.open_access %}开放获取{% else %}非开放获取{% endif %}</span>
+            </div>
+            {% endif %}
+        </div>
+
+        {% if paper.abstract %}
+        <div class="detail-section">
+            <h3 class="section-label">摘要</h3>
+            <p class="detail-abstract">{{ paper.abstract }}</p>
+        </div>
+        {% endif %}
+
+        <div class="detail-actions">
+            <button class="action-btn btn-copy" data-doi="{{ paper.doi }}">复制DOI</button>
+            <button class="action-btn btn-bibtex" data-doi="{{ paper.doi }}">导出BibTeX</button>
+            <a href="https://doi.org/{{ paper.doi }}" target="_blank" rel="noopener" class="action-btn btn-visit">访问出版商页面</a>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="bibtexModal" style="display:none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>BibTeX引用</h3>
+            <button class="modal-close" id="modalClose">&times;</button>
+        </div>
+        <div class="modal-body">
+            <textarea class="bibtex-text" id="bibtexText" readonly></textarea>
+        </div>
+        <div class="modal-footer">
+            <button class="action-btn btn-copy-bibtex" id="copyBibtex">复制到剪贴板</button>
+        </div>
+    </div>
+</div>
+{% endblock %}

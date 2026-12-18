@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "macros.html" import mode_tabs, search_form %}
+
+{% block page_title %}文献标识查询平台 - 学术文献DOI查询{% endblock %}
+
+{% block body %}
+{% set feature_cards = [
+    ('🔍', '关键词搜索', '通过论文标题、作者姓名或研究主题等关键词，快速查找相关学术论文及其DOI'),
+    ('🔗', 'DOI查询', '直接输入DOI编号，获取论文的完整元数据信息，包括作者、期刊、摘要等'),
+    ('📋', '引用导出', '一键复制DOI或导出BibTeX格式引用，方便在论文写作中直接使用')
+] %}
+
+<div class="hero">
+    <h1 class="hero-title">文献标识查询平台</h1>
+    <p class="hero-subtitle">快速查询学术论文的DOI标识符，获取完整文献信息</p>
+
+    <div class="search-box">
+        {{ mode_tabs() }}
+        {{ search_form() }}
+        <p class="search-hint" id="searchHint">输入论文标题、作者或关键词，查找相关文献的DOI</p>
+    </div>
+
+    <div class="features">
+        {% for icon, heading, description in feature_cards %}
+        <div class="feature-item">
+            <div class="feature-icon">{{ icon }}</div>
+            <h3>{{ heading }}</h3>
+            <p>{{ description }}</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

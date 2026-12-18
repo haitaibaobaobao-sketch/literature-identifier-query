@@ -1,0 +1,86 @@
+{# 页面里反复出现的片段集中在这里，避免各模板重复写同样的结构 #}
+
+{% macro mode_tabs() -%}
+<div class="search-mode-tabs">
+    <button class="mode-tab active" data-mode="keyword">关键词搜索</button>
+    <button class="mode-tab" data-mode="doi">DOI查询</button>
+</div>
+{%- endmacro %}
+
+
+{% macro search_form(value='', compact=false, placeholder='输入关键词搜索相关论文...') -%}
+<form class="search-form" action="/search" method="GET" id="searchForm">
+    <div class="search-input-wrapper">
+        <input
+            type="text"
+            name="q"
+            id="searchInput"
+            class="search-input{% if compact %} search-input-sm{% endif %}"
+            placeholder="{{ placeholder }}"
+            {% if value %}value="{{ value }}"{% endif %}
+            autocomplete="off"
+            required
+        >
+        <button type="submit" class="search-btn" id="searchBtn">
+            <span class="search-btn-text">搜索</span>
+            <span class="search-btn-loading" style="display:none;">搜索中...</span>
+        </button>
+    </div>
+    <input type="hidden" name="page" value="1">
+</form>
+{%- endmacro %}
+
+
+{% macro paper_card(paper) -%}
+<div class="result-card">
+    <h2 class="paper-title"><a href="/doi/{{ paper.doi }}">{{ paper.title }}</a></h2>
+
+    {% if paper.authors %}
+    <p class="paper-authors">{{ paper.authors }}</p>
+    {% endif %}
+
+    <p class="paper-meta">
+        {% if paper.journal %}<span class="paper-journal">{{ paper.journal }}</span>{% endif %}
+        {% if paper.year %}<span class="paper-year">{{ paper.year }}</span>{% endif %}
+        {% if paper.cited_count is defined and paper.cited_count is not none %}
+        <span class="paper-citations">被引 {{ paper.cited_count }} 次</span>
+        {% endif %}
+    </p>
+
+    <p class="paper-doi">
+        <span class="doi-label">DOI:</span>
+        <span class="doi-value" data-doi="{{ paper.doi }}">{{ paper.doi }}</span>
+        <button class="copy-doi-btn" data-doi="{{ paper.doi }}" title="复制DOI">复制</button>
+    </p>
+
+    {% if paper.abstract %}
+    <div class="paper-abstract">
+        <p class="abstract-text" data-full="{{ paper.abstract }}">{{ paper.abstract[:200] }}{% if paper.abstract|length > 200 %}...{% endif %}</p>
+        {% if paper.abstract|length > 200 %}
+        <button class="abstract-toggle">展开全文</button>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{%- endmacro %}
+
+
+{% macro pager(current, total, keyword, order) -%}
+{% if total > 1 %}
+<div class="pagination">
+    {% if current > 1 %}
+    <a href="/search?q={{ keyword }}&page={{ current - 1 }}&sort={{ order }}" class="page-btn page-prev">上一页</a>
+    {% else %}
+    <span class="page-btn page-prev disabled">上一页</span>
+    {% endif %}
+
+    <span class="page-info">第 {{ current }} / {{ total }} 页</span>
+
+    {% if current < total %}
+    <a href="/search?q={{ keyword }}&page={{ current + 1 }}&sort={{ order }}" class="page-btn page-next">下一页</a>
+    {% else %}
+    <span class="page-btn page-next disabled">下一页</span>
+    {% endif %}
+</div>
+{% endif %}
+{%- endmacro %}

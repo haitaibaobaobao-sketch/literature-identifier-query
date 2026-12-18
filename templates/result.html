@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "macros.html" import search_form, paper_card, pager %}
+
+{% block page_title %}搜索结果 - {{ query }} - 文献标识查询平台{% endblock %}
+
+{% block body %}
+<div class="result-page">
+    <div class="result-search-box">
+        {{ search_form(query, true, '输入关键词或DOI...') }}
+    </div>
+
+    <div class="result-info">
+        <span class="result-count">找到 <strong>{{ total }}</strong> 条与"<strong>{{ query }}</strong>"相关的结果</span>
+
+        <div class="sort-options">
+            <span class="sort-label">排序：</span>
+            <select class="sort-select" id="sortSelect">
+                <option value="relevance" {% if sort == 'relevance' %}selected{% endif %}>按相关性</option>
+                <option value="year" {% if sort == 'year' %}selected{% endif %}>按年份</option>
+                <option value="citations" {% if sort == 'citations' %}selected{% endif %}>按引用数</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="result-list">
+        {% if papers %}
+            {% for paper in papers %}
+                {{ paper_card(paper) }}
+            {% endfor %}
+        {% else %}
+            <div class="no-result">
+                <p class="no-result-icon">🔍</p>
+                <p class="no-result-text">未找到与"{{ query }}"相关的文献</p>
+                <p class="no-result-hint">请尝试更换关键词或检查DOI格式是否正确</p>
+            </div>
+        {% endif %}
+    </div>
+
+    {{ pager(page, total_pages, query, sort) }}
+</div>
+{% endblock %}
